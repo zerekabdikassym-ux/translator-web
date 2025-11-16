@@ -1,0 +1,47 @@
+
+@page "/"
+@inject Translator.Client.Services.TranslateService T
+@inject Translator.Client.State.AppState S
+
+<h3>Translator</h3>
+
+<select @bind="from">
+@foreach (var l in langs) {
+    <option value="@l.Key">@l.Value</option>
+}
+</select>
+
+<select @bind="to">
+@foreach (var l in langs) {
+    <option value="@l.Key">@l.Value</option>
+}
+</select>
+
+<textarea rows="6" @bind="input"></textarea>
+
+<button @onclick="Translate">Translate</button>
+
+<h4>Result:</h4>
+<div class="result-box">@result</div>
+
+@code {
+    string input = "";
+    string result = "";
+    string from = "auto";
+    string to = "en";
+
+    Dictionary<string,string> langs = new() {
+        {"auto","Auto"}, {"en","English"},{"ru","Russian"},{"kk","Kazakh"},
+        {"es","Spanish"}, {"fr","French"}, {"de","German"}
+    };
+
+    protected override async Task OnInitializedAsync() => await S.LoadAsync();
+
+    async Task Translate()
+    {
+        result = await T.TranslateAsync(input, from, to);
+        await S.AddAsync(new Translator.Client.State.HistoryEntry {
+            Source=input, Result=result, From=from, To=to
+        });
+    }
+}

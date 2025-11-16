@@ -1,0 +1,26 @@
+
+@page "/history"
+@inject Translator.Client.State.AppState S
+
+<h3>History</h3>
+
+@if (!S.History.Any()) {
+    <p>No history.</p>
+}
+else {
+<table>
+@foreach(var h in S.History) {
+<tr>
+<td>@h.Time</td>
+<td>@h.From -> @h.To</td>
+<td>@h.Source</td>
+<td>@h.Result</td>
+</tr>
+}
+</table>
+<button @onclick="Clear">Clear</button>
+}
+
+@code {
+    async Task Clear() => await S.ClearAsync();
+}
